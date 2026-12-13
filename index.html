@@ -1254,6 +1254,7 @@
   </div>
 
 
+  <script src="./src/sharing.js"></script>
   <!-- ==========================================================================
        VANILLA JAVASCRIPT LOGIC
        ========================================================================== -->
@@ -1272,7 +1273,7 @@
     const receivedName = getQueryParam("name");
 
     function updateGreetingDisplay(name) {
-      const cleanName = (name && name.trim()) ? name.trim().toUpperCase() : "ADITTHAN";
+      const cleanName = window.FestiveSharing.formatSenderName(name);
       greetingSubtitleEl.textContent = "HAPPY DIWALI FROM";
       greetingSenderNameEl.textContent = cleanName;
       greetingSenderNameEl.classList.remove("gold-shimmer");
@@ -1339,20 +1340,33 @@
         return;
       }
 
-      // Generate the full URL including query params
+      // Generate the full URL including query params safely without innerHTML
       const baseURL = window.location.origin + window.location.pathname;
-      const shareLink = `${baseURL}?name=${encodeURIComponent(name)}`;
-      
-      // Update link display box
+      const shareLink = window.FestiveSharing.buildShareUrl(baseURL, name);
+
       const linkBox = document.getElementById("linkBox");
       linkBox.style.display = "flex";
-      linkBox.innerHTML = `
-        <div class="share-link-header">
-          <span>✨ Your Personalized Link:</span>
-          <button class="btn-copy-inline" onclick="copyLinkDirect('${shareLink.replace(/'/g, "\\'")}')">Copy Link 📋</button>
-        </div>
-        <a class="share-link-url" href="${shareLink}" target="_blank" rel="noopener noreferrer">${shareLink}</a>
-      `;
+      linkBox.textContent = "";
+
+      const header = document.createElement("div");
+      header.className = "share-link-header";
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = "✨ Your Personalized Link:";
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn-copy-inline";
+      copyBtn.textContent = "Copy Link 📋";
+      copyBtn.addEventListener("click", () => copyLinkDirect(shareLink));
+      header.append(labelSpan, copyBtn);
+
+      const linkAnchor = document.createElement("a");
+      linkAnchor.className = "share-link-url";
+      linkAnchor.href = shareLink;
+      linkAnchor.target = "_blank";
+      linkAnchor.rel = "noopener noreferrer";
+      linkAnchor.textContent = shareLink;
+
+      linkBox.append(header, linkAnchor);
 
       // Copy automatically to clipboard
       copyLinkDirect(shareLink);
@@ -1404,19 +1418,8 @@
 
     // "Share on WhatsApp": Opens WhatsApp Web / Mobile intent
     function shareWhatsApp() {
-      const name = nameInput.value.trim();
       const baseURL = window.location.origin + window.location.pathname;
-      const senderName = name ? name.toUpperCase() : "ADITTHAN";
-      const shareLink = `${baseURL}?name=${encodeURIComponent(name || "ADITTHAN")}`;
-
-      const message = `🪔✨ *HAPPY DIWALI FROM ${senderName}* ✨🪔\n\n` +
-        `*இனிய தீபாவளி நல்வாழ்த்துகள்!* 🪔✨\n` +
-        `தீப ஒளியில் உங்கள் இல்லமும் உள்ளமும் இன்பத்தால் ஒளிரட்டும்.\n\n` +
-        `May the light of Diyas illuminate your path with joy, prosperity, and endless blessings.\n` +
-        `Wishing you and your family a dazzling Diwali! ✨\n\n` +
-        `✨ Tap here to see your personalized celebration:\n${shareLink}`;
-
-      const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+      const whatsappUrl = window.FestiveSharing.buildWhatsAppShareUrl(baseURL, nameInput.value);
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     }
 
@@ -1692,7 +1695,7 @@
         }
       }
       if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        Promise.resolve(audioCtx.resume()).catch(() => {});
       }
     }
 
