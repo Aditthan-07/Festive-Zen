@@ -1,6 +1,8 @@
 # 🪔 Festive-Zen — Interactive Diwali Celebration Experience
 
+[![CI](https://github.com/Aditthan-07/Festive-Zen/actions/workflows/ci.yml/badge.svg)](https://github.com/Aditthan-07/Festive-Zen/actions/workflows/ci.yml)
 [![Live Demo](https://img.shields.io/badge/Demo-Live_Site-success?style=for-the-badge&logo=vercel)](https://festive-zen.vercel.app/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
 > **Live Production URL:** [https://festive-zen.vercel.app/](https://festive-zen.vercel.app/)
 
@@ -40,6 +42,16 @@ An ambient, glassmorphic festive greeting experience featuring dynamic celebrati
    ```
 3. Open in your browser:
    `http://localhost:3000`
+4. Run automated HTML, asset & sharing helper tests (Node 20+):
+   ```bash
+   npm test
+   ```
+
+---
+
+## 📄 License
+
+Distributed under the [MIT License](LICENSE).
 
 ---
 

@@ -2,8 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Happy Diwali 🪔 | Festival of Lights</title>
+  <meta name="description" content="Interactive Diwali celebration card with bilingual English/Tamil wishes, lit diya canvas, fireworks, and personalized share links." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Happy Diwali 🪔 | Festival of Lights" />
+  <meta property="og:description" content="Send personalized bilingual Diwali wishes with interactive glowing diya, fireworks, and festive music." />
+  <meta property="og:image" content="./diwali-poster.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Happy Diwali 🪔 | Festival of Lights" />
+  <meta name="twitter:description" content="Interactive Diwali greeting card with custom sender names and WhatsApp sharing." />
+  <meta name="twitter:image" content="./diwali-poster.jpg" />
   
   <!-- Festive Google Fonts: Cinzel, Great Vibes, Poppins, Anek Tamil & Arima Madurai -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1169,9 +1178,9 @@
       <section id="message">
         <!-- Language Indicator / Mini Manual Toggle -->
         <div class="lang-toggle-bar">
-          <button id="btn-en" class="lang-pill active" onclick="switchLang('en')">English</button>
+          <button id="btn-en" type="button" class="lang-pill active" aria-pressed="true" onclick="switchLang('en')">English</button>
           <span class="lang-divider">|</span>
-          <button id="btn-ta" class="lang-pill" onclick="switchLang('ta')">தமிழ்</button>
+          <button id="btn-ta" type="button" class="lang-pill" aria-pressed="false" onclick="switchLang('ta')">தமிழ்</button>
         </div>
 
         <!-- Crossfading Greeting Viewport (Zero Layout Shifts) -->
@@ -1203,7 +1212,7 @@
            =================================================================== -->
       <div class="interaction-panel">
         <!-- Initial Click-to-Add-Name Trigger -->
-        <button class="btn-initial-toggle" id="toggleNameBtn" onclick="toggleNameSection()">
+        <button class="btn-initial-toggle" id="toggleNameBtn" type="button" aria-expanded="false" aria-controls="nameSection" onclick="toggleNameSection()">
           <span>✨</span> Add Your Name
         </button>
 
@@ -1245,6 +1254,7 @@
   </div>
 
 
+  <script src="./src/sharing.js"></script>
   <!-- ==========================================================================
        VANILLA JAVASCRIPT LOGIC
        ========================================================================== -->
@@ -1263,7 +1273,7 @@
     const receivedName = getQueryParam("name");
 
     function updateGreetingDisplay(name) {
-      const cleanName = (name && name.trim()) ? name.trim().toUpperCase() : "ADITTHAN";
+      const cleanName = window.FestiveSharing.formatSenderName(name);
       greetingSubtitleEl.textContent = "HAPPY DIWALI FROM";
       greetingSenderNameEl.textContent = cleanName;
       greetingSenderNameEl.classList.remove("gold-shimmer");
@@ -1291,10 +1301,12 @@
       
       if (section.style.display === "none" || section.style.display === "") {
         section.style.display = "block";
+        toggleBtn.setAttribute("aria-expanded", "true");
         nameInput.focus();
         toggleBtn.innerHTML = `<span>✕</span> Close Name Box`;
       } else {
         section.style.display = "none";
+        toggleBtn.setAttribute("aria-expanded", "false");
         toggleBtn.innerHTML = `<span>✨</span> Add Your Name`;
       }
     }
@@ -1328,20 +1340,33 @@
         return;
       }
 
-      // Generate the full URL including query params
+      // Generate the full URL including query params safely without innerHTML
       const baseURL = window.location.origin + window.location.pathname;
-      const shareLink = `${baseURL}?name=${encodeURIComponent(name)}`;
-      
-      // Update link display box
+      const shareLink = window.FestiveSharing.buildShareUrl(baseURL, name);
+
       const linkBox = document.getElementById("linkBox");
       linkBox.style.display = "flex";
-      linkBox.innerHTML = `
-        <div class="share-link-header">
-          <span>✨ Your Personalized Link:</span>
-          <button class="btn-copy-inline" onclick="copyLinkDirect('${shareLink.replace(/'/g, "\\'")}')">Copy Link 📋</button>
-        </div>
-        <a class="share-link-url" href="${shareLink}" target="_blank" rel="noopener noreferrer">${shareLink}</a>
-      `;
+      linkBox.textContent = "";
+
+      const header = document.createElement("div");
+      header.className = "share-link-header";
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = "✨ Your Personalized Link:";
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn-copy-inline";
+      copyBtn.textContent = "Copy Link 📋";
+      copyBtn.addEventListener("click", () => copyLinkDirect(shareLink));
+      header.append(labelSpan, copyBtn);
+
+      const linkAnchor = document.createElement("a");
+      linkAnchor.className = "share-link-url";
+      linkAnchor.href = shareLink;
+      linkAnchor.target = "_blank";
+      linkAnchor.rel = "noopener noreferrer";
+      linkAnchor.textContent = shareLink;
+
+      linkBox.append(header, linkAnchor);
 
       // Copy automatically to clipboard
       copyLinkDirect(shareLink);
@@ -1393,19 +1418,8 @@
 
     // "Share on WhatsApp": Opens WhatsApp Web / Mobile intent
     function shareWhatsApp() {
-      const name = nameInput.value.trim();
       const baseURL = window.location.origin + window.location.pathname;
-      const senderName = name ? name.toUpperCase() : "ADITTHAN";
-      const shareLink = `${baseURL}?name=${encodeURIComponent(name || "ADITTHAN")}`;
-
-      const message = `🪔✨ *HAPPY DIWALI FROM ${senderName}* ✨🪔\n\n` +
-        `*இனிய தீபாவளி நல்வாழ்த்துகள்!* 🪔✨\n` +
-        `தீப ஒளியில் உங்கள் இல்லமும் உள்ளமும் இன்பத்தால் ஒளிரட்டும்.\n\n` +
-        `May the light of Diyas illuminate your path with joy, prosperity, and endless blessings.\n` +
-        `Wishing you and your family a dazzling Diwali! ✨\n\n` +
-        `✨ Tap here to see your personalized celebration:\n${shareLink}`;
-
-      const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+      const whatsappUrl = window.FestiveSharing.buildWhatsAppShareUrl(baseURL, nameInput.value);
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     }
 
@@ -1681,7 +1695,7 @@
         }
       }
       if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        Promise.resolve(audioCtx.resume()).catch(() => {});
       }
     }
 
@@ -1791,8 +1805,8 @@
           slideTa.classList.remove('active');
           slideTa.setAttribute('aria-hidden', 'true');
         }
-        if (btnEn) btnEn.classList.add('active');
-        if (btnTa) btnTa.classList.remove('active');
+        if (btnEn) { btnEn.classList.add('active'); btnEn.setAttribute('aria-pressed', 'true'); }
+        if (btnTa) { btnTa.classList.remove('active'); btnTa.setAttribute('aria-pressed', 'false'); }
       } else {
         if (slideTa) {
           slideTa.classList.add('active');
@@ -1802,8 +1816,8 @@
           slideEn.classList.remove('active');
           slideEn.setAttribute('aria-hidden', 'true');
         }
-        if (btnTa) btnTa.classList.add('active');
-        if (btnEn) btnEn.classList.remove('active');
+        if (btnTa) { btnTa.classList.add('active'); btnTa.setAttribute('aria-pressed', 'true'); }
+        if (btnEn) { btnEn.classList.remove('active'); btnEn.setAttribute('aria-pressed', 'false'); }
       }
 
       // Reset and restart timer
