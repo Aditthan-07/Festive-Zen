@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Happy Diwali 🪔 | Festival of Lights</title>
   
   <!-- Festive Google Fonts: Cinzel, Great Vibes, Poppins, Anek Tamil & Arima Madurai -->
@@ -1169,9 +1169,9 @@
       <section id="message">
         <!-- Language Indicator / Mini Manual Toggle -->
         <div class="lang-toggle-bar">
-          <button id="btn-en" class="lang-pill active" onclick="switchLang('en')">English</button>
+          <button id="btn-en" type="button" class="lang-pill active" aria-pressed="true" onclick="switchLang('en')">English</button>
           <span class="lang-divider">|</span>
-          <button id="btn-ta" class="lang-pill" onclick="switchLang('ta')">தமிழ்</button>
+          <button id="btn-ta" type="button" class="lang-pill" aria-pressed="false" onclick="switchLang('ta')">தமிழ்</button>
         </div>
 
         <!-- Crossfading Greeting Viewport (Zero Layout Shifts) -->
@@ -1203,7 +1203,7 @@
            =================================================================== -->
       <div class="interaction-panel">
         <!-- Initial Click-to-Add-Name Trigger -->
-        <button class="btn-initial-toggle" id="toggleNameBtn" onclick="toggleNameSection()">
+        <button class="btn-initial-toggle" id="toggleNameBtn" type="button" aria-expanded="false" aria-controls="nameSection" onclick="toggleNameSection()">
           <span>✨</span> Add Your Name
         </button>
 
@@ -1291,10 +1291,12 @@
       
       if (section.style.display === "none" || section.style.display === "") {
         section.style.display = "block";
+        toggleBtn.setAttribute("aria-expanded", "true");
         nameInput.focus();
         toggleBtn.innerHTML = `<span>✕</span> Close Name Box`;
       } else {
         section.style.display = "none";
+        toggleBtn.setAttribute("aria-expanded", "false");
         toggleBtn.innerHTML = `<span>✨</span> Add Your Name`;
       }
     }
@@ -1791,8 +1793,8 @@
           slideTa.classList.remove('active');
           slideTa.setAttribute('aria-hidden', 'true');
         }
-        if (btnEn) btnEn.classList.add('active');
-        if (btnTa) btnTa.classList.remove('active');
+        if (btnEn) { btnEn.classList.add('active'); btnEn.setAttribute('aria-pressed', 'true'); }
+        if (btnTa) { btnTa.classList.remove('active'); btnTa.setAttribute('aria-pressed', 'false'); }
       } else {
         if (slideTa) {
           slideTa.classList.add('active');
@@ -1802,8 +1804,8 @@
           slideEn.classList.remove('active');
           slideEn.setAttribute('aria-hidden', 'true');
         }
-        if (btnTa) btnTa.classList.add('active');
-        if (btnEn) btnEn.classList.remove('active');
+        if (btnTa) { btnTa.classList.add('active'); btnTa.setAttribute('aria-pressed', 'true'); }
+        if (btnEn) { btnEn.classList.remove('active'); btnEn.setAttribute('aria-pressed', 'false'); }
       }
 
       // Reset and restart timer
